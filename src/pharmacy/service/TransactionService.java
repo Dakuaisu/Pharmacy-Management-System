@@ -87,7 +87,7 @@ public class TransactionService {
                 if (line.isEmpty()) {
                     continue;
                 }
-                String[] parts = line.split(",", 5);
+                String[] parts = PharmacyService.csvValues(line);
                 if (parts.length < 5) {
                     System.err.println("Warning: Skipping malformed transaction line " + lineNumber);
                     continue;
@@ -111,7 +111,7 @@ public class TransactionService {
     private void appendToLog(Transaction t) {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(logFilePath, true))) {
             writer.write(t.getType().name() + ","
-                    + t.getMedicineName() + ","
+                    + PharmacyService.csvValue(t.getMedicineName()) + ","
                     + t.getQuantity() + ","
                     + t.getUnitPrice() + ","
                     + t.getTimestamp().format(CSV_FORMAT));
