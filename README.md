@@ -27,7 +27,7 @@ A desktop inventory management application for pharmacies built with Java Swing.
 ### Data and Reporting
 - **Transaction history** — view all sales and restocks in a sortable table dialog
 - **Sort by name** — alphabetical ordering via clickable table headers
-- **Filter by minimum quantity** — hide well-stocked items to focus on low inventory
+- **Filter by minimum quantity** — show only items with at least the quantity you enter
 - **Inventory summary** — overview showing total items, inventory value, low stock count, near-expiry count, and expired count
 
 ### User Experience
