@@ -184,7 +184,7 @@ The service layer has no dependencies on the UI. All errors flow through return 
 name,quantity,price,expiryDate
 ```
 
-- **name** — medicine name (string)
+- **name** — medicine name (string), in double quotes if it contains a comma or a quote
 - **quantity** — stock level (integer)
 - **price** — unit price (decimal)
 - **expiryDate** — optional, yyyy-MM-dd format

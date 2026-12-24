@@ -332,7 +332,7 @@ public class PharmacyService {
                 if (line.isEmpty()) {
                     continue;
                 }
-                String[] parts = line.split(",");
+                String[] parts = csvValues(line);
                 if (parts.length < 3) {
                     System.err.println("Warning: Skipping malformed line " + lineNumber + ": " + line);
                     continue;
@@ -363,11 +363,45 @@ public class PharmacyService {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath))) {
             for (Medicine medicine : medicines) {
                 String expiry = medicine.getExpiryDate() != null ? medicine.getExpiryDate().toString() : "";
-                writer.write(medicine.getName() + "," + medicine.getQuantity() + "," + medicine.getPrice() + "," + expiry);
+                writer.write(csvValue(medicine.getName()) + "," + medicine.getQuantity() + "," + medicine.getPrice() + "," + expiry);
                 writer.newLine();
             }
         } catch (IOException e) {
             throw new RuntimeException("Failed to save medicines to CSV: " + e.getMessage(), e);
         }
+    }
+
+    /** Puts a value in quotes if a comma or quote in it would otherwise break the CSV line. */
+    static String csvValue(String value) {
+        if (!value.contains(",") && !value.contains("\"")) {
+            return value;
+        }
+        return "\"" + value.replace("\"", "\"\"") + "\"";
+    }
+
+    /** Splits a CSV line, keeping commas inside quoted values. */
+    static String[] csvValues(String line) {
+        List<String> values = new ArrayList<>();
+        StringBuilder value = new StringBuilder();
+        boolean quoted = false;
+        for (int i = 0; i < line.length(); i++) {
+            char c = line.charAt(i);
+            if (quoted && c == '"' && i + 1 < line.length() && line.charAt(i + 1) == '"') {
+                value.append(c);
+                i++;
+            } else if (quoted && c == '"') {
+                quoted = false;
+            } else if (!quoted && c == '"' && value.length() == 0) {
+                // Only at the start of a value: older files contain names like 5" bandage.
+                quoted = true;
+            } else if (!quoted && c == ',') {
+                values.add(value.toString());
+                value.setLength(0);
+            } else {
+                value.append(c);
+            }
+        }
+        values.add(value.toString());
+        return values.toArray(new String[0]);
     }
 }
